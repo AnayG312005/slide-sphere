@@ -35,19 +35,27 @@ const OutlineSchema = z.object({
 
 async function callGemini(systemPrompt: string, userPrompt: string, schema: object, fnName: string) {
   const apiKey = getGeminiApiKey();
-  const ai = new GoogleGenAI({ apiKey });
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      config: {
-        systemInstruction: systemPrompt,
-        responseMimeType: "application/json",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        responseSchema: schema as any,
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: schema,
+          },
+        }),
       },
-    });
-    const text = response.text;
+    );
+    if (!res.ok) throw new Error(`Gemini request failed [${res.status}]: ${await res.text()}`);
+    const json = (await res.json()) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     if (!text) throw new Error("AI did not return a result");
     return JSON.parse(text);
   } catch (err: unknown) {
@@ -57,6 +65,7 @@ async function callGemini(systemPrompt: string, userPrompt: string, schema: obje
     throw internalError(`callGemini:${fnName}`, err instanceof Error ? err : new Error(msg));
   }
 }
+
 
 /** Step 1: generate the outline (no DB write, no credit charge yet). */
 export const generateOutline = createServerFn({ method: "POST" })
