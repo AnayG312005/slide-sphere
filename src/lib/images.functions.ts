@@ -4,6 +4,7 @@ import { GoogleGenAI, Modality } from "@google/genai";
 import { requireUserIdentity } from "./auth.server";
 import { getSupabaseAdmin } from "./supabase-admin.server";
 import { internalError } from "./safe-error";
+import { getGeminiApiKey } from "./gemini.server";
 
 const STYLES = ["illustration", "photo", "abstract", "3d", "line-art"] as const;
 type StyleKey = (typeof STYLES)[number];
