@@ -44,16 +44,24 @@ export const regenerateSlideImage = createServerFn({ method: "POST" })
 
     const fullPrompt = `${data.prompt}. Style: ${STYLE_SUFFIX[data.style]}. 16:9 landscape composition, presentation-ready, no text, no watermark.`;
 
-    const ai = new GoogleGenAI({ apiKey });
     let b64: string | undefined;
     try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image",
-        contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-        config: { responseModalities: [Modality.IMAGE, Modality.TEXT] },
-      });
-      const parts = response.candidates?.[0]?.content?.parts ?? [];
-      for (const part of parts) {
+      const res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
+            generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
+          }),
+        },
+      );
+      if (!res.ok) throw new Error(`Gemini image request failed [${res.status}]: ${await res.text()}`);
+      const json = (await res.json()) as {
+        candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[];
+      };
+      for (const part of json.candidates?.[0]?.content?.parts ?? []) {
         if (part.inlineData?.data) {
           b64 = part.inlineData.data;
           break;
@@ -66,6 +74,7 @@ export const regenerateSlideImage = createServerFn({ method: "POST" })
       throw internalError("regenerateSlideImage:ai", err instanceof Error ? err : new Error(msg));
     }
     if (!b64) throw new Error("AI did not return an image");
+
 
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const path = `${identity.accountId}/${data.slideId}-${Date.now()}.png`;
