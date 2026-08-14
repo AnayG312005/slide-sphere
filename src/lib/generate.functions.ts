@@ -33,8 +33,7 @@ const OutlineSchema = z.object({
 });
 
 async function callGemini(systemPrompt: string, userPrompt: string, schema: object, fnName: string) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured. Set it in your environment variables.");
+  const apiKey = getGeminiApiKey();
   const ai = new GoogleGenAI({ apiKey });
   try {
     const response = await ai.models.generateContent({
