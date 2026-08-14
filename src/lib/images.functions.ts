@@ -4,6 +4,7 @@ import { GoogleGenAI, Modality } from "@google/genai";
 import { requireUserIdentity } from "./auth.server";
 import { getSupabaseAdmin } from "./supabase-admin.server";
 import { internalError } from "./safe-error";
+import { getGeminiApiKey } from "./gemini.server";
 
 const STYLES = ["illustration", "photo", "abstract", "3d", "line-art"] as const;
 type StyleKey = (typeof STYLES)[number];
@@ -39,8 +40,7 @@ export const regenerateSlideImage = createServerFn({ method: "POST" })
       .from("projects").select("clerk_user_id").eq("id", slide.project_id).maybeSingle();
     if (!project || !identity.accountIds.includes(project.clerk_user_id)) throw new Error("Forbidden");
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) throw new Error("GEMINI_API_KEY is not configured. Set it in your environment variables.");
+    const apiKey = getGeminiApiKey();
 
     const fullPrompt = `${data.prompt}. Style: ${STYLE_SUFFIX[data.style]}. 16:9 landscape composition, presentation-ready, no text, no watermark.`;
 

@@ -37,7 +37,7 @@ export function PromptComposer({ compact = false }: Props) {
     e.preventDefault();
     if (isLoaded && !isSignedIn) {
       toast.info("Sign up to generate your deck");
-      navigate({ to: "/sign-up" });
+      navigate({ to: "/sign-up/$", params: { _splat: "" } });
       return;
     }
     if (parsing) {

@@ -13,7 +13,7 @@ function AuthLayout() {
 
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
-      navigate({ to: "/sign-in" });
+      navigate({ to: "/sign-in/$", params: { _splat: "" } });
     }
   }, [isLoaded, isSignedIn, navigate]);
 

@@ -5,6 +5,7 @@ import { requireUnlimitedPlanForSlideCount, requireUserId, requireUserIdentity }
 import { getSupabaseAdmin } from "./supabase-admin.server";
 import { resolveSlideImage, inferStyleHint } from "./image-pipeline.server";
 import { internalError } from "./safe-error";
+import { getGeminiApiKey } from "./gemini.server";
 
 const STYLES = ["modern-corporate", "glassmorphism", "minimal-clean", "dark-futuristic", "startup-pitch", "creative-gradient"] as const;
 const DENSITIES = ["minimal", "concise", "extensive"] as const;
@@ -33,8 +34,7 @@ const OutlineSchema = z.object({
 });
 
 async function callGemini(systemPrompt: string, userPrompt: string, schema: object, fnName: string) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured. Set it in your environment variables.");
+  const apiKey = getGeminiApiKey();
   const ai = new GoogleGenAI({ apiKey });
   try {
     const response = await ai.models.generateContent({

@@ -107,7 +107,7 @@ function Landing() {
                 Join thousands of founders, educators, and storytellers who've replaced hours of slide work with seconds.
               </p>
               <Link
-                to="/sign-up"
+                to="/sign-up/$" params={{ _splat: "" }}
                 className="mt-8 inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-primary font-medium hover:bg-white/90 transition shadow-lg"
               >
                 Start creating free <ArrowRight className="w-4 h-4" />
