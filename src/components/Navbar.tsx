@@ -27,7 +27,7 @@ export function Navbar() {
           </nav>
           <div className="flex items-center gap-2 min-h-[40px]">
             {isLoaded && !isSignedIn && (
-              <Link to="/sign-up" className="inline-flex text-sm px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 shadow-glow">
+              <Link to="/sign-up/$" params={{ _splat: "" }} className="inline-flex text-sm px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 shadow-glow">
                 Get started
               </Link>
             )}

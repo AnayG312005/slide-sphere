@@ -225,7 +225,7 @@ function Editor() {
       <div className="min-h-[60vh] grid place-items-center p-6 text-center">
         <div className="space-y-3">
           <div className="font-display text-xl text-ink">Sign in to edit this deck</div>
-          <Link to="/sign-in" className="inline-flex rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground shadow-glow">
+          <Link to="/sign-in/$" params={{ _splat: "" }} className="inline-flex rounded-full bg-primary px-5 py-2 text-sm text-primary-foreground shadow-glow">
             Sign in
           </Link>
         </div>
