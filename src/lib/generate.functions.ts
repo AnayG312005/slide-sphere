@@ -5,6 +5,7 @@ import { requireUnlimitedPlanForSlideCount, requireUserId, requireUserIdentity }
 import { getSupabaseAdmin } from "./supabase-admin.server";
 import { resolveSlideImage, inferStyleHint } from "./image-pipeline.server";
 import { internalError } from "./safe-error";
+import { getGeminiApiKey } from "./gemini.server";
 
 const STYLES = ["modern-corporate", "glassmorphism", "minimal-clean", "dark-futuristic", "startup-pitch", "creative-gradient"] as const;
 const DENSITIES = ["minimal", "concise", "extensive"] as const;
