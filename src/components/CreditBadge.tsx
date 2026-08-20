@@ -11,10 +11,13 @@ export function CreditBadge() {
   const { data } = useQuery({
     queryKey: ["my-profile"],
     queryFn: () => fetchProfile(),
-    staleTime: 10_000,
-    refetchInterval: 30_000,
+    staleTime: 0,
+    refetchInterval: 5_000,
+    refetchOnMount: "always",
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
+
 
   const hasUnlimited = useHasUnlimited();
   const credits = data?.profile.credits;

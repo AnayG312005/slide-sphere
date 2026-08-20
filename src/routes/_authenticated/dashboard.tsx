@@ -25,9 +25,14 @@ function Dashboard() {
     queryKey: ["projects"],
     queryFn: () => fetchProjects(),
     refetchOnWindowFocus: true,
-    refetchInterval: 30_000,
-    retry: 1,
+    refetchOnReconnect: true,
+    refetchOnMount: "always",
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: false,
+    staleTime: 0,
+    retry: 2,
   });
+
 
   const delMut = useMutation({
     mutationFn: (id: string) => del({ data: { id } }),

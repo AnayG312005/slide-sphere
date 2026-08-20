@@ -162,29 +162,37 @@ async function getOptionalClerkSession(): Promise<MinimalClerkSession | null> {
 }
 
 async function resolveIdentity(clerkUserId: string, claims?: Record<string, unknown>): Promise<UserIdentity> {
-  let email = normalizeEmail(readClaimString(claims, ["email", "primary_email_address", "email_address"]));
+  const emails = new Set<string>();
+  const claimEmail = normalizeEmail(
+    readClaimString(claims, ["email", "primary_email_address", "email_address"]),
+  );
+  if (claimEmail) emails.add(claimEmail);
   let name = readClaimString(claims, ["name", "given_name", "preferred_username"]);
 
   if (hasClerkSecret()) {
     try {
       const user = await clerkClient().users.getUser(clerkUserId);
-      email = normalizeEmail(user.emailAddresses?.[0]?.emailAddress) ?? email;
+      for (const address of user.emailAddresses ?? []) {
+        const value = normalizeEmail(address.emailAddress);
+        if (value) emails.add(value);
+      }
       name = user.firstName ?? user.username ?? name;
     } catch {
       // The Clerk session is still authoritative; profile enrichment is optional.
     }
   }
 
+  const email = claimEmail ?? Array.from(emails)[0] ?? null;
   const accountIds = new Set<string>([clerkUserId]);
   let accountId = clerkUserId;
 
-  if (email) {
+  if (emails.size > 0) {
     try {
       const supabaseAdmin = getSupabaseAdmin();
       const { data } = await supabaseAdmin
         .from("profiles")
-        .select("clerk_user_id,created_at")
-        .ilike("email", email)
+        .select("clerk_user_id,email,created_at")
+        .or(Array.from(emails).map((value) => `email.ilike.${value}`).join(","))
         .order("created_at", { ascending: true });
 
       for (const row of data ?? []) {
@@ -198,6 +206,7 @@ async function resolveIdentity(clerkUserId: string, claims?: Record<string, unkn
 
   accountIds.add(accountId);
   return { clerkUserId, accountId, accountIds: Array.from(accountIds), email, name };
+
 }
 
 export async function requireUserId(): Promise<string> {
