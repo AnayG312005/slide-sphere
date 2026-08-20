@@ -192,7 +192,7 @@ async function resolveIdentity(clerkUserId: string, claims?: Record<string, unkn
       const { data } = await supabaseAdmin
         .from("profiles")
         .select("clerk_user_id,email,created_at")
-        .in("email", Array.from(emails))
+        .or(Array.from(emails).map((value) => `email.ilike.${value}`).join(","))
         .order("created_at", { ascending: true });
 
       for (const row of data ?? []) {
