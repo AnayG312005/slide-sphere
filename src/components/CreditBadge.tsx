@@ -1,15 +1,18 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useUser } from "@clerk/tanstack-react-start";
 
 import { getMyProfile } from "@/lib/profile.functions";
 import { useHasUnlimited } from "@/lib/billing";
+import { profileQueryKey } from "@/lib/sync-query-keys";
 import { Sparkles, Crown } from "lucide-react";
 
 export function CreditBadge() {
   const fetchProfile = useServerFn(getMyProfile);
+  const { user } = useUser();
   const { data } = useQuery({
-    queryKey: ["my-profile"],
+    queryKey: profileQueryKey(user?.id),
     queryFn: () => fetchProfile(),
     staleTime: 0,
     refetchInterval: 5_000,

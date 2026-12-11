@@ -1,0 +1,1 @@
+- Keep user-owned React Query keys scoped by authenticated Clerk user ID so account cache reuse cannot expose another user's data.

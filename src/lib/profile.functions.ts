@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getOptionalUserIdentity, requireUserId, requireUserIdentity } from "./auth.server";
 import { getSupabaseAdmin } from "./supabase-admin.server";
+import { internalError } from "./safe-error";
 
 export const getMyProfile = createServerFn({ method: "GET" }).handler(async () => {
   const identity = await getOptionalUserIdentity();
@@ -45,11 +46,7 @@ export const getMyProfile = createServerFn({ method: "GET" }).handler(async () =
       authenticated: true as const,
     };
   } catch (err) {
-    console.error("getMyProfile failed:", err);
-    return {
-      profile: { credits: 0, plan: "basic", totalEarned: 0, totalSpent: 0 },
-      authenticated: true as const,
-    };
+    throw internalError("getMyProfile", err);
   }
 });
 

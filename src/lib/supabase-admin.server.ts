@@ -9,9 +9,27 @@ function readEnv(name: string, aliases: string[] = []): string | undefined {
   return undefined;
 }
 
+function normalizeBackendUrl(value: string): string | null {
+  try {
+    return new URL(value).toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
 function createAdminClient() {
-  const url = readEnv("SUPABASE_URL", ["VITE_SUPABASE_URL"]);
+  const serverUrl = readEnv("SUPABASE_URL");
+  const browserUrl = readEnv("VITE_SUPABASE_URL");
+  const url = serverUrl ?? browserUrl;
   const serviceRoleKey = readEnv("SUPABASE_SERVICE_ROLE_KEY");
+
+  if (
+    serverUrl &&
+    browserUrl &&
+    normalizeBackendUrl(serverUrl) !== normalizeBackendUrl(browserUrl)
+  ) {
+    throw new Error("Backend configuration mismatch: server and browser database URLs must match.");
+  }
 
   if (!url || !serviceRoleKey) {
     const missing = [

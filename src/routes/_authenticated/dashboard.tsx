@@ -9,6 +9,7 @@ import { Footer } from "@/components/Footer";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { useHasUnlimited } from "@/lib/billing";
+import { projectQueryKey } from "@/lib/sync-query-keys";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -19,10 +20,11 @@ function Dashboard() {
   const fetchProjects = useServerFn(listProjects);
   const del = useServerFn(deleteProject);
   const { user } = useUser();
+  const accountId = user?.id;
   const router = useRouter();
   const hasUnlimited = useHasUnlimited();
   const { data, error, isError, isLoading, refetch } = useQuery({
-    queryKey: ["projects"],
+    queryKey: projectQueryKey(accountId),
     queryFn: () => fetchProjects(),
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
