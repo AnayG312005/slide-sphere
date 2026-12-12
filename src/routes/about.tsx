@@ -42,6 +42,8 @@ export const Route = createFileRoute("/about")({
         content:
           "The mission, features, and roadmap behind Slide Sphere — the AI-powered presentation generator.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

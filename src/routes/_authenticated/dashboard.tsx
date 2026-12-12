@@ -13,7 +13,16 @@ import { projectQueryKey } from "@/lib/sync-query-keys";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
-  head: () => ({ meta: [{ title: "Dashboard — Slide Sphere" }] }),
+  head: () => ({
+    meta: [
+      { title: "Your presentation dashboard — Slide Sphere" },
+      { name: "description", content: "View and manage your Slide Sphere presentation decks and account plan." },
+      { property: "og:title", content: "Your presentation dashboard — Slide Sphere" },
+      { property: "og:description", content: "Manage your Slide Sphere presentation decks and account plan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
 });
 
 function Dashboard() {

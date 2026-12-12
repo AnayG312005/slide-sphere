@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useAuth } from "@clerk/tanstack-react-start";
+import { useAuth, useUser } from "@clerk/tanstack-react-start";
 import { getProject, updateSlidesBulk } from "@/lib/projects.functions";
 import { searchStockImages } from "@/lib/image-search.functions";
 import { exportDeckToPptx } from "@/lib/pptx-export";
@@ -14,7 +14,16 @@ import { ImageRegenPanel, type StockImage } from "@/components/ImageRegenPanel";
 
 export const Route = createFileRoute("/_authenticated/editor/$id")({
   component: Editor,
-  head: () => ({ meta: [{ title: "Editor — Slide Sphere" }] }),
+  head: () => ({
+    meta: [
+      { title: "Presentation editor — Slide Sphere" },
+      { name: "description", content: "Edit, preview, and export a presentation in your Slide Sphere workspace." },
+      { property: "og:title", content: "Presentation editor — Slide Sphere" },
+      { property: "og:description", content: "Edit and export a presentation in Slide Sphere." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   errorComponent: ({ error, reset }) => (
     <div className="min-h-[60vh] grid place-items-center p-6 text-center">
       <div className="space-y-3">
@@ -61,13 +70,14 @@ function draftsEqual(a: Draft, b: Draft): boolean {
 function Editor() {
   const { id } = Route.useParams();
   const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
   const qc = useQueryClient();
   const fetchProject = useServerFn(getProject);
   const bulkSave = useServerFn(updateSlidesBulk);
   const searchImages = useServerFn(searchStockImages);
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ["project", id],
+    queryKey: ["project", id, user?.id ?? "anonymous"],
     queryFn: () => fetchProject({ data: { id } }),
     enabled: isLoaded && isSignedIn,
     retry: false,

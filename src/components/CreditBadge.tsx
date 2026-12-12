@@ -11,7 +11,7 @@ import { Sparkles, Crown } from "lucide-react";
 export function CreditBadge() {
   const fetchProfile = useServerFn(getMyProfile);
   const { user } = useUser();
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: profileQueryKey(user?.id),
     queryFn: () => fetchProfile(),
     staleTime: 0,
@@ -23,7 +23,7 @@ export function CreditBadge() {
 
 
   const hasUnlimited = useHasUnlimited();
-  const credits = data?.profile.credits;
+  const credits = isError ? undefined : data?.profile.credits;
   const low = credits !== undefined && credits < 5;
 
   return (
@@ -45,7 +45,7 @@ export function CreditBadge() {
           low ? "bg-destructive/10 text-destructive border-destructive/30"
               : "bg-secondary text-ink border-border"
         }`}
-        title={`${credits ?? "…"} credits remaining`}
+        title={isError ? "Credit balance unavailable" : `${credits ?? "…"} credits remaining`}
       >
         <Sparkles className="w-3.5 h-3.5 text-primary" />
         <span className="tabular-nums">{credits ?? "—"}</span>

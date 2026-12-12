@@ -14,6 +14,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Slide Sphere — AI slide decks from a single prompt" },
       { name: "description", content: "Turn ideas into beautiful presentations in seconds. Slide Sphere generates polished, on-brand slide decks powered by AI." },
+      { property: "og:title", content: "Slide Sphere — AI slide decks from a single prompt" },
+      { property: "og:description", content: "Turn ideas into beautiful presentations in seconds. Slide Sphere generates polished, on-brand slide decks powered by AI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

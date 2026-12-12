@@ -26,7 +26,9 @@ function createAdminClient() {
   if (
     serverUrl &&
     browserUrl &&
-    normalizeBackendUrl(serverUrl) !== normalizeBackendUrl(browserUrl)
+    (!normalizeBackendUrl(serverUrl) ||
+      !normalizeBackendUrl(browserUrl) ||
+      normalizeBackendUrl(serverUrl) !== normalizeBackendUrl(browserUrl))
   ) {
     throw new Error("Backend configuration mismatch: server and browser database URLs must match.");
   }

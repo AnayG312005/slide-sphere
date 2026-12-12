@@ -5,7 +5,16 @@ import { Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/sign-in/$")({
   component: SignInPage,
-  head: () => ({ meta: [{ title: "Sign in — Slide Sphere" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — Slide Sphere" },
+      { name: "description", content: "Sign in to Slide Sphere to create and manage your AI-powered presentation decks." },
+      { property: "og:title", content: "Sign in — Slide Sphere" },
+      { property: "og:description", content: "Access your Slide Sphere presentation workspace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
 });
 
 function SignInPage() {

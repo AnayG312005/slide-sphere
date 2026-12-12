@@ -12,6 +12,8 @@ export const Route = createFileRoute("/pricing")({
       { name: "description", content: "Unlock 12–15 slide presentations with the Unlimited plan for just $1/month." },
       { property: "og:title", content: "Pricing — Slide Sphere" },
       { property: "og:description", content: "Unlock 12–15 slide presentations with the Unlimited plan for just $1/month." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

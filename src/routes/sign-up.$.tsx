@@ -4,7 +4,16 @@ import { Sparkles, Wand2, Layers, ShieldCheck, Zap, Star } from "lucide-react";
 
 export const Route = createFileRoute("/sign-up/$")({
   component: SignUpPage,
-  head: () => ({ meta: [{ title: "Sign up — Slide Sphere" }] }),
+  head: () => ({
+    meta: [
+      { title: "Create an account — Slide Sphere" },
+      { name: "description", content: "Create a Slide Sphere account and start turning ideas into polished presentations." },
+      { property: "og:title", content: "Create an account — Slide Sphere" },
+      { property: "og:description", content: "Start creating polished AI-powered presentation decks with Slide Sphere." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
 });
 
 function SignUpPage() {
