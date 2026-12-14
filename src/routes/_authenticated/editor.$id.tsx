@@ -27,7 +27,9 @@ export const Route = createFileRoute("/_authenticated/editor/$id")({
   errorComponent: ({ error, reset }) => (
     <div className="min-h-[60vh] grid place-items-center p-6 text-center">
       <div className="space-y-3">
-        <div className="text-sm text-destructive">Couldn't load this deck: {error.message}</div>
+        <div className="text-sm text-destructive">
+          Couldn't load this deck: {error instanceof Error ? error.message : "An unexpected error occurred."}
+        </div>
         <button onClick={reset} className="px-4 py-1.5 rounded-full border bg-card hover:bg-accent text-sm">
           Retry
         </button>
