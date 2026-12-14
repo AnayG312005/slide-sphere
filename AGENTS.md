@@ -1,2 +1,3 @@
 - Keep user-owned React Query keys scoped by authenticated Clerk user ID so account cache reuse cannot expose another user's data.
 - Keep server-side application data on the shared backend client and reject conflicting server/browser database URLs, preventing deployments from silently splitting data sources.
+- Keep private slide images inaccessible to anonymous and signed-in browser storage operations; server functions use privileged access and signed links to preserve the existing image workflow.
